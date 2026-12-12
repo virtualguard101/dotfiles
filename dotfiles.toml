@@ -49,6 +49,7 @@ exclude = [
 ]
 ignore = [
   ".config/autostart/fix-old-genmon-config.desktop",
+  ".local/share/konsole/bookmarks.xml",
 ]
 
 [backup.windows]

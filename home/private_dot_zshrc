@@ -135,7 +135,7 @@ export PATH="$HOME/.local/bin:$PATH"
 ## set proxy env
 export http_proxy=http://127.0.0.1:7897
 export https_proxy=http://127.0.0.1:7897
-export all_proxy=socks://127.0.0.1:7897
+export all_proxy=http://127.0.0.1:7897
 
 ## secrets (API tokens): a separate encrypted file, so this one can stay plaintext
 [[ -f "$HOME/.config/zsh/secrets.zsh" ]] && source "$HOME/.config/zsh/secrets.zsh"

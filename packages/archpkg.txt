@@ -61,6 +61,7 @@ firefox
 foundryup-git
 git-lfs
 github-cli
+gitleaks
 gnome-calculator
 gnome-keyring
 gnu-netcat
@@ -72,6 +73,7 @@ grub
 gtkwave
 gwenview
 htop
+i4tools-bin
 indent
 inetutils
 iverilog
@@ -84,6 +86,7 @@ kstars
 kubectl
 lark-cli-bin
 less
+lib32-libcap
 lib32-vulkan-radeon
 libappindicator
 libfprint
@@ -93,7 +96,6 @@ linux-headers
 linux-zen
 linux-zen-headers
 lnav
-localsend-bin
 logisim-evolution-bin
 lolcat
 man-pages
@@ -112,7 +114,6 @@ nginx
 nix
 nmap
 nodejs
-notion-app-electron
 noto-fonts-cjk
 noto-fonts-extra
 npm
@@ -172,7 +173,6 @@ ufw
 unarchiver
 uv
 valgrind
-vcpkg
 ventoy-bin
 vim
 virtualbox
