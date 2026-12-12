@@ -112,13 +112,37 @@ def template_recipients() -> list[str]:
     return re.findall(r'recipients?\s*=\s*"(age1[0-9a-z]+)"', text)
 
 
+_PUBLIC_KEY_LINE = re.compile(r"^#[ \t]*public key:[ \t]*(age1[0-9a-z]+)[ \t]*$", re.MULTILINE)
+
+
 def recipient_of(identity: Path) -> str | None:
-    """Derive the public key from a private key via chezmoi's bundled age (no standalone age needed)."""
-    r = platforms.run(["chezmoi", "age-keygen", "-y", str(identity)], timeout=30)
-    if not r.ok:
+    """Derive the public key from a private key.
+
+    With its default settings chezmoi delegates age crypto to the external `age` command
+    (`age.command`, normally `age`), so `age-keygen -y` is the authoritative conversion.
+    When age is not installed (a fresh machine before `restore packages`, or `useBuiltinAge`),
+    read the `# public key:` comment that age and `chezmoi age-keygen` write into every
+    identity file. `chezmoi age-keygen -y` is tried last: chezmoi <= 2.74 supports it, but
+    2.75.0 only advertises the conversion (its command generates a new identity instead).
+    """
+    r = platforms.run(["age-keygen", "-y", str(identity)], timeout=30)
+    if r.ok:
+        m = re.search(r"age1[0-9a-z]+", r.stdout)
+        if m:
+            return m.group(0)
+    try:
+        text = identity.read_text(encoding="utf-8", errors="replace")
+    except OSError:
         return None
-    m = re.search(r"age1[0-9a-z]+", r.stdout)
-    return m.group(0) if m else None
+    m = _PUBLIC_KEY_LINE.search(text)
+    if m:
+        return m.group(1)
+    r = platforms.run(["chezmoi", "age-keygen", "-y", str(identity)], timeout=30)
+    if r.ok:
+        m = re.search(r"age1[0-9a-z]+", r.stdout)
+        if m:
+            return m.group(0)
+    return None
 
 
 def managed(include: str = "files", exclude: str = "externals", os_override: str | None = None,
