@@ -1,6 +1,6 @@
-# See https://mirrors.huaweicloud.com/kali-apt-sources/
+# See https://mirrors.tuna.tsinghua.edu.cn/kali-apt-sources/
 Types: deb
-URIs: https://mirrors.huaweicloud.com/kali
+URIs: https://mirrors.tuna.tsinghua.edu.cn/kali
 Suites: kali-rolling
 Components: main contrib non-free non-free-firmware
 Signed-By: /usr/share/keyrings/kali-archive-keyring.gpg

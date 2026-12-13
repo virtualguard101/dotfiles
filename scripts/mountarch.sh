@@ -2,7 +2,7 @@
 
 set -ueo pipefail
 
-ARCH_DEV="/dev/nvme0n1p6"
+ARCH_DEV="/dev/nvme0n1p7"
 MOUNT_POINT="/mnt/arch"
 
 mkdir -p ${MOUNT_POINT}

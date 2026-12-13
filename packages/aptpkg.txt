@@ -14,7 +14,6 @@ bind9-host
 bsdutils
 btm
 busybox
-bytedance-feishu-stable
 bzip2
 ca-certificates
 cc-switch
@@ -51,6 +50,7 @@ fdisk
 file
 findutils
 firmware-mediatek
+firmware-realtek
 fonts-noto-cjk
 fzf
 gcc-16-base
@@ -167,8 +167,10 @@ libuuid1
 libxtables12
 libxxhash0
 libzstd1
+linux-headers-amd64
 linux-image-amd64
 linux-sysctl-defaults
+linuxqq
 locales
 login
 login.defs
