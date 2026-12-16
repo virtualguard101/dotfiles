@@ -420,7 +420,14 @@ default_layout "work"
 {{- if and (has "gnome" .tags) (lookPath "wl-copy") }}
 copy_command "wl-copy"
 {{- end }}
- 
+
+// Copy Zellij's own mouse selection to the clipboard as soon as the mouse is released.
+// (With gnome-terminal/VTE, Ctrl+Shift+C cannot be a Zellij keybinding: VTE has no Kitty
+// keyboard protocol, so it encodes Ctrl+Shift+C as Ctrl+C and Zellij would just interrupt
+// the shell. To use Ctrl+Shift+C, select with Shift+drag instead: VTE's native selection
+// bypasses Zellij and gnome-terminal copies it itself.)
+copy_on_select true
+
 // Choose the destination for copied text
 // Allows using the primary selection buffer (on x11/wayland) instead of the system clipboard.
 // Does not apply when using copy_command.
