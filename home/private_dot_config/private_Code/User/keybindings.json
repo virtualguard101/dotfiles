@@ -189,5 +189,15 @@
     {
         "key": "ctrl+shift+d",
         "command": "workbench.view.extension.dsh-panel"
+    },
+    {
+        "key": "ctrl+p ctrl+v",
+        "command": "markdown-preview-enhanced.openPreview",
+        "when": "editorLangId =~ /^(markdown|quarto|prompt|instructions|chatagent|skill)$/ || resourceExtname =~ /\\.(md|markdown|mdown|mkdn|mkd|rmd|qmd|mdx)$/"
+    },
+    {
+        "key": "ctrl+shift+v",
+        "command": "-markdown-preview-enhanced.openPreview",
+        "when": "editorLangId =~ /^(markdown|quarto|prompt|instructions|chatagent|skill)$/ || resourceExtname =~ /\\.(md|markdown|mdown|mkdn|mkd|rmd|qmd|mdx)$/"
     }
 ]
