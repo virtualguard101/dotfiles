@@ -1,4 +1,4 @@
-# ~/.profile: login shells (sh; bash only without ~/.bash_profile; zsh where ~/.zprofile sources it, e.g. Kali).
+# ~/.profile: login shells (sh; bash only without ~/.bash_profile; zsh where ~/.zprofile sources it).
 # Every source is guarded: a failing `.` aborts a POSIX login shell, and with it the desktop session.
 case ":$PATH:" in
   *":$HOME/.local/bin:"*) ;;

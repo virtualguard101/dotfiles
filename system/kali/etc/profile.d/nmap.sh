@@ -1,1 +1,0 @@
-export NMAP_PRIVILEGED=""

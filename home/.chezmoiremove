@@ -3,7 +3,7 @@
   backs them up first) deletes them where they still exist, so every machine drops them the same way.
   - Never list a managed target: chezmoi stops with "inconsistent state".
   - .chezmoiignore wins: an ignored target is never removed (clean those up by hand, e.g.
-    scripts/kali.sh for the user units Kali stopped managing in 0.5.0).
+    after a platform or tag change).
   - Only files the repo deployed belong here; data the programs wrote next to them (caches,
     histories) is left alone, and empty parent directories stay.
   - To manage one of them again, delete its line here first.
