@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fresh-machine bootstrap (Linux): installs git / chezmoi / uv (pacman on Arch; apt + pipx on
-# Debian / Kali), clones the repo into chezmoi's default source dir, then hands over to
+# Debian-like Linux), clones the repo into chezmoi's default source dir, then hands over to
 # `dotfiles restore`. Everything else lives in Python; this script only does what must happen
 # before uv exists.
 #
@@ -47,7 +47,7 @@ if (( ${#need[@]} )); then
     log "installing ${need[*]} (pacman, official repos)"
     sudo pacman -S --needed "${need[@]}" || die "pacman install failed; $nosudo"
   elif command -v apt-get >/dev/null 2>&1; then
-    # Debian / Kali: git and chezmoi are packaged; uv is not, so it comes from PyPI through pipx
+    # Debian-like: git and chezmoi are packaged; uv is not, so it comes from PyPI through pipx
     apt=()
     for tool in "${need[@]}"; do
       case $tool in

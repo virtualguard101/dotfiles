@@ -157,11 +157,11 @@ kde = [".config/kwinrc", ".config/kdeglobals"]
 konsole = [".config/konsolerc", ".local/share/konsole"]
 ```
 
-- **A machine's tags** are detected at `chezmoi init` by `home/.chezmoi.toml.tmpl` and written to the config as `[data] tags`: the os-release `ID` and `ID_LIKE` words (e.g. `arch`; `kali`, `debian`), `kde` when `plasmashell` is on `PATH`, `gnome` when `gnome-shell` is, `xfce` when `xfce4-session` is, `konsole` when `konsole` is, and a **program tag** when the binary a target runs exists (`zeroclaw`: `~/.cargo/bin/zeroclaw`, `taskdog`: `~/.local/bin/taskdog-server`, the `ExecStart` of their user units). Tags of your own go in `~/.config/chezmoi/tags`, one per line (lowercase letters, digits and hyphens; blank lines and `#` comments are ignored); that file stays on the machine, outside the repo. `dotfiles doctor` shows all of them, and warns about lines of the tags file that are not valid tags and so are ignored. Rerun `chezmoi init` (or `dotfiles restore --apply --only config`) after installing or removing a desktop environment or one of those programs, or after editing the tags file.
+- **A machine's tags** are detected at `chezmoi init` by `home/.chezmoi.toml.tmpl` and written to the config as `[data] tags`: the os-release `ID` and `ID_LIKE` words (e.g. `arch`; `debian`, `ubuntu`), `kde` when `plasmashell` is on `PATH`, `gnome` when `gnome-shell` is, `xfce` when `xfce4-session` is, `konsole` when `konsole` is, and a **program tag** when the binary a target runs exists (`zeroclaw`: `~/.cargo/bin/zeroclaw`, `taskdog`: `~/.local/bin/taskdog-server`, the `ExecStart` of their user units). Tags of your own go in `~/.config/chezmoi/tags`, one per line (lowercase letters, digits and hyphens; blank lines and `#` comments are ignored); that file stays on the machine, outside the repo. `dotfiles doctor` shows all of them, and warns about lines of the tags file that are not valid tags and so are ignored. Rerun `chezmoi init` (or `dotfiles restore --apply --only config`) after installing or removing a desktop environment or one of those programs, or after editing the tags file.
 - Targets not listed in `[requires]` deploy on every machine of their OS, so most targets need no tag. A target with a tag the machine lacks is ignored like another platform's target (including parent directories used only by such targets).
 - A config written before tags existed applies no `[requires]` filtering; `doctor` reports it until the config is regenerated.
 - `check` validates tag names (`[a-z0-9-]`) and that each entry overlaps an entry in `[platforms]`.
-- Preview another machine's view: `chezmoi --override-data '{"chezmoi":{"os":"linux"},"tags":["kali","debian","gnome"]}' managed`.
+- Preview another machine's view: `chezmoi --override-data '{"chezmoi":{"os":"linux"},"tags":["debian","gnome"]}' managed`.
 
 Same-name targets needed on both platforms with different content: make it a template(e.g. distinguish inside `dot_gitconfig.tmpl` with `{{ if eq .chezmoi.os "windows" }}`) and register it in `shared`.
 
@@ -195,17 +195,17 @@ Deleting a source file only stops chezmoi from managing the target; the deployed
 
 Collected targets (lists in `dotfiles.toml` `[etc]`):
 
-- package config files the user changed: marked `[modified]` by pacman; on dpkg systems, conffiles whose checksum differs from the one in `/var/lib/dpkg/status` (what `debsums -ce` reports; a conffile another package diverted, as Kali's `kali-defaults` / `kali-themes` do, is checked at its diverted-to path);
+- package config files the user changed: marked `[modified]` by pacman; on dpkg systems, conffiles whose checksum differs from the one in `/var/lib/dpkg/status` (what `debsums -ce` reports; a conffile another package diverted is checked at its diverted-to path);
 
 - paths in `extra` (directories contribute only files not owned by any package, e.g. custom systemd units, pacman hooks, or your own files in drop-in dirs such as `/etc/profile.d` and `/etc/ssh/sshd_config.d`). Put local settings in a drop-in file rather than editing a package's config: the package file stays pristine, and upgrades then produce no `.pacnew` to merge;
 
 - paths in `secret`, always encrypted; files not world-readable and files matching secret patterns are encrypted too. A file that already matches its backup (the decrypted content, plus the attributes `chezmoi add` would record: encryption, `private_`, `readonly_`, `executable_`) is left as it is. Exact modes are not compared: attributes cannot express 0440 or 0640, and chezmoi derives the rest from the umask (0664 under umask 002). Otherwise age output differs on every encryption, so re-adding it would show every encrypted file as modified after each backup;
 
-- a listed file (`extra` or `secret`) that is **exactly what its package installed** is not collected: the package restores it. Only a verified match counts. pacman: a backup file whose md5 equals the one in `/var/lib/pacman/local/*/files`. dpkg: a conffile (`/var/lib/dpkg/status`) or a file in `info/*.md5sums` with the same md5. A file with no such record, a missing file, and a root-only file that cannot be hashed without `sudo` all stay in the backup. `backup` removes entries of this kind that are already in `system/<distro>/`; any other entry that is no longer collected (excluded, deleted, unreadable without sudo) only gets a note and is never deleted. One exception is Kali's `kali-themes`, which ships its `/etc` files under `/usr/share/kali-themes/etc/` and copies them, so dpkg has no md5 for the `/etc` path and `sddm.conf.d/kde_settings.conf` is still backed up;
+- a listed file (`extra` or `secret`) that is **exactly what its package installed** is not collected: the package restores it. Only a verified match counts. pacman: a backup file whose md5 equals the one in `/var/lib/pacman/local/*/files`. dpkg: a conffile (`/var/lib/dpkg/status`) or a file in `info/*.md5sums` with the same md5. A file with no such record, a missing file, and a root-only file that cannot be hashed without `sudo` all stay in the backup. `backup` removes entries of this kind that are already in `system/<distro>/`; any other entry that is no longer collected (excluded, deleted, unreadable without sudo) only gets a note and is never deleted. One exception is a package whose `/etc` files ship elsewhere in its md5sums and are copied into place: dpkg has no md5 for the `/etc` path, so the file is still backed up;
 
-- everything in `exclude` is excluded: account databases, `machine-id`, SSH host keys, `*.pacnew`, `*.dpkg-dist` and the other dpkg / ucf leftovers, `*.bak`, etc. Entries that do not exist on a distro (sddm, mkinitcpio, pacman hooks on Kali; `/etc/apt` on Arch) contribute nothing, so one list serves every distro.
+- everything in `exclude` is excluded: account databases, `machine-id`, SSH host keys, `*.pacnew`, `*.dpkg-dist` and the other dpkg / ucf leftovers, `*.bak`, etc. Entries that do not exist on a distro (e.g. `/etc/apt` on Arch) contribute nothing, so one list serves every distro.
 
-`dotfiles status` ends with the pending items: `.pacnew` / `.pacsave` files, or on dpkg systems the `.dpkg-*` / `.ucf-*` leftovers. Leftovers of stock files another package diverted (Kali's `kali-themes` / `kali-menu`) and of `ca-certificates.conf`, which `update-ca-certificates` rewrites, are never your edits to merge, so they are left out and only counted.
+`dotfiles status` ends with the pending items: `.pacnew` / `.pacsave` files, or on dpkg systems the `.dpkg-*` / `.ucf-*` leftovers. Leftovers of stock files another package diverted and of `ca-certificates.conf`, which `update-ca-certificates` rewrites, are never your edits to merge, so they are left out and only counted.
 
 Restore (`system-restore`, and restore's `system` step):
 
@@ -585,7 +585,7 @@ dotfiles apply --apply [TARGET...]    deploy
 
 ### 6.5 Pitfalls
 
-Collected while syncing two Linux machines; machine-specific ones are in [arch.md](arch.md) and [kali.md](kali.md).
+Collected while syncing Linux machines; machine-specific ones are in [arch.md](arch.md).
 
 - Do not write `$HOME` or `~` in a config file unless that program expands it: zellij's `layout_dir` and aria2 do not; zsh, systemd's `%h` and npm's `${HOME}` do. Otherwise use a template with `{{ .chezmoi.homeDir }}`.
 - Guard every `.` / `source` in shell startup files with an existence check: the machines have different tools installed, and a failing `.` aborts a POSIX login shell.

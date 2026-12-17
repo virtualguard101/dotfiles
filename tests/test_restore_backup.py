@@ -121,7 +121,7 @@ def test_backup_registers_unowned_targets(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("release, distro", [
-    ({"ID": "arch"}, "arch"), ({"ID": "Kali", "ID_LIKE": "debian"}, "kali"), ({}, "linux"), ({"ID": "a/b"}, "linux"),
+    ({"ID": "arch"}, "arch"), ({"ID": "Ubuntu", "ID_LIKE": "debian"}, "ubuntu"), ({}, "linux"), ({"ID": "a/b"}, "linux"),
 ])
 def test_distro_names_the_etc_backup(monkeypatch, release, distro):
     from dotfiles.utils.platforms import linux as linplat
@@ -134,9 +134,9 @@ def test_restore_skips_etc_from_another_distro(tmp_path, monkeypatch):
     from dotfiles.utils.platforms import linux as linplat
     (tmp_path / "arch" / "etc").mkdir(parents=True)
     monkeypatch.setattr(chez, "system_root", lambda: tmp_path)
-    monkeypatch.setattr(linplat, "distro", lambda: "kali")
+    monkeypatch.setattr(linplat, "distro", lambda: "debian")
     state, detail = restore.check_system(None)
-    assert state == restore.SKIP and "kali" in detail and "arch" in detail
+    assert state == restore.SKIP and "debian" in detail and "arch" in detail
     monkeypatch.setattr(linplat, "distro", lambda: "arch")
     assert restore.check_system(None)[0] == restore.TODO
 
@@ -177,7 +177,7 @@ def test_hooks_touch_only_own_externals(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("release, debian", [
-    ({"ID": "kali", "ID_LIKE": "debian"}, True),
+    ({"ID": "raspbian", "ID_LIKE": "debian"}, True),
     ({"ID": "debian"}, True),
     ({"ID": "ubuntu", "ID_LIKE": "debian"}, True),
     ({"ID": "arch"}, False),

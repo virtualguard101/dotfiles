@@ -1,6 +1,6 @@
 # Windows 配置说明
 
-本文件是给人和 AI agent 读的上下文，记录 Windows 这台机器在仓库中的位置：哪些配置在这里部署、哪些系统设置被备份、哪些不在仓库中，以及在 Windows 上操作时的注意事项。Linux 两台机器的对应文档是 [arch.md](arch.md) 和 [kali.md](kali.md)；命令细节见 [reference_zh-CN.md](reference_zh-CN.md)，分支用法见 [workflows_zh-CN.md](workflows_zh-CN.md)。
+本文件是给人和 AI agent 读的上下文，记录 Windows 这台机器在仓库中的位置：哪些配置在这里部署、哪些系统设置被备份、哪些不在仓库中，以及在 Windows 上操作时的注意事项。Linux 机器的对应文档是 [arch.md](arch.md)；命令细节见 [reference_zh-CN.md](reference_zh-CN.md)，分支用法见 [workflows_zh-CN.md](workflows_zh-CN.md)。
 
 内容按 2026-11-04 在本机核对的结果写成。这是 Python 版 `dotfiles` 工具第一次在真正的 Windows 上运行，当天发现并修复的问题见第 7 节。
 
@@ -8,7 +8,7 @@
 
 | 项目 | 情况 |
 |---|---|
-| 角色 | 独立的 Windows 笔记本。整块 1 TB NVMe 上只有 EFI 和 C: 两个分区，**和 Arch / Kali 不在同一台机器上**（那两个系统共用另一台实体机） |
+| 角色 | 独立的 Windows 笔记本。整块 1 TB NVMe 上只有 EFI 和 C: 两个分区，**和 Arch 不在同一台机器上**（Arch 在另一台实体机上） |
 | 系统 | Windows 11 Pro 10.0.26200，AMD64 |
 | 硬件 | 笔记本，Intel UHD + NVIDIA RTX 4060 Laptop 双显卡 |
 | 用户 | 本地账户，日常是**非提权**会话（属于 Administrators 组，但令牌没有提权）；内置 Administrator 已禁用。需要管理员的步骤要自己在提权终端运行 |
@@ -149,7 +149,7 @@
 
 | 内容 | 位置和说明 |
 |---|---|
-| age 私钥 | `~/secret/chezmoi_age_key.txt`，ACL 只有本人、SYSTEM、Administrators。和 Arch / Kali 共用同一把（公钥和仓库一致）。不在仓库中，要离线保存 |
+| age 私钥 | `~/secret/chezmoi_age_key.txt`，ACL 只有本人、SYSTEM、Administrators。和 Arch 共用同一把（公钥和仓库一致）。不在仓库中，要离线保存 |
 | winget 导出不了的程序 | 121 个，列在 `packages/winget-unavailable.txt`：Store 应用、游戏、驱动、厂商工具（ASUS、Universal Audio 等）。要手动安装 |
 | IDA Pro 9.5 | `C:\Program Files\IDA Professional 9.5`，用户数据在 `~\AppData\Roaming\Hex-Rays`。用户环境变量 `IDAPYTHON_VENV_EXECUTABLE` 指向它的 venv |
 | WSL2 | 两个发行版：Ubuntu（默认，`/etc/wsl.conf` 里 `systemd=true`，默认用户和 Windows 同名）和 `docker-desktop`。`~/.wslconfig` 不存在。Docker 的虚拟磁盘约 5.8 GB，要先 `wsl --shutdown` 再手动压缩 |

@@ -80,42 +80,42 @@ ARCH_TAGS = ["arch", "kde", "konsole", "taskdog", "zeroclaw"]     # this Arch ma
 def test_requires_ignores_targets_whose_tag_is_missing():
     no_tags = render_ignore("linux")                         # config written before tags: no filtering
     arch = render_ignore("linux", ARCH_TAGS)
-    kali = render_ignore("linux", ["kali", "debian", "gnome"])
+    gnome_linux = render_ignore("linux", ["debian", "gnome"])
     # Arch drops only what needs a tag it lacks (gnome: the fcitx5 autostart entry GNOME needs)
     gnome_only = {".config/autostart/org.fcitx.Fcitx5.desktop"}
     assert arch == no_tags | gnome_only
-    assert not gnome_only & kali
+    assert not gnome_only & gnome_linux
     # program tags: a user unit deploys only where the binary its ExecStart runs is installed
-    assert UNITS <= kali and UNITS <= render_ignore("linux", ["arch", "kde"])
-    assert KDE <= kali and not KDE & arch
-    # Konsole config follows the program, not the desktop: Kali has no konsole, a Kali with it gets the files,
+    assert UNITS <= gnome_linux and UNITS <= render_ignore("linux", ["arch", "kde"])
+    assert KDE <= gnome_linux and not KDE & arch
+    # Konsole config follows the program, not the desktop: a GNOME machine has no konsole, one with it gets the files,
     # and a KDE machine without it (no konsole tag) does not
-    with_konsole = render_ignore("linux", ["kali", "debian", "gnome", "konsole"])
-    assert KONSOLE <= kali and not KONSOLE & arch and not KONSOLE & with_konsole and KDE <= with_konsole
+    with_konsole = render_ignore("linux", ["debian", "gnome", "konsole"])
+    assert KONSOLE <= gnome_linux and not KONSOLE & arch and not KONSOLE & with_konsole and KDE <= with_konsole
     assert KONSOLE <= render_ignore("linux", ["arch", "kde"]) and not KDE & render_ignore("linux", ["arch", "kde"])
     # parents shared with targets this machine keeps stay managed
-    assert ".config" not in kali
-    # ...and a parent left with only ignored targets is ignored with them: Kali has no user units,
+    assert ".config" not in gnome_linux
+    # ...and a parent left with only ignored targets is ignored with them: this machine has no user units,
     # and under .local/share only the KDE-tagged Konsole files
-    assert {".config/systemd", ".config/systemd/user", ".local", ".local/share"} <= kali
+    assert {".config/systemd", ".config/systemd/user", ".local", ".local/share"} <= gnome_linux
     assert not {".config/systemd", ".local/share"} & arch
-    assert ".config/systemd/user/kwallet_auto_unlock.service" in kali
-    # [requires] arch: Kali keeps its own XDG user dirs
-    assert ".config/user-dirs.dirs" in kali and ".config/user-dirs.dirs" not in arch
+    assert ".config/systemd/user/kwallet_auto_unlock.service" in gnome_linux
+    # [requires] arch: other distros keep their own XDG user dirs
+    assert ".config/user-dirs.dirs" in gnome_linux and ".config/user-dirs.dirs" not in arch
     assert render_ignore("windows", ["kde"]) == render_ignore("windows")    # requires never re-enables
 
 
 @needs_chezmoi
-def test_kali_view_drops_only_targets_of_missing_tags():
-    kali_tags = ["kali", "debian", "gnome"]
-    all_tags = sorted(set(chez.load_requires()) | set(kali_tags))      # every tagged target deploys
+def test_gnome_view_drops_only_targets_of_missing_tags():
+    gnome_tags = ["debian", "gnome"]
+    all_tags = sorted(set(chez.load_requires()) | set(gnome_tags))      # every tagged target deploys
     every = set(chez.managed(include="files", os_override="linux", tags=all_tags))
-    kali = set(chez.managed(include="files", os_override="linux", tags=kali_tags))
-    assert kali < every
-    dropped = every - kali
-    missing = [t for tag, targets in chez.load_requires().items() if tag not in kali_tags for t in targets]
+    gnome_linux = set(chez.managed(include="files", os_override="linux", tags=gnome_tags))
+    assert gnome_linux < every
+    dropped = every - gnome_linux
+    missing = [t for tag, targets in chez.load_requires().items() if tag not in gnome_tags for t in targets]
     assert all(chez.covering(t, missing) for t in dropped)
-    assert {".zshrc", ".config/fcitx5/profile"} <= kali
+    assert {".zshrc", ".config/fcitx5/profile"} <= gnome_linux
 
 
 def test_register_platform_keeps_other_tables(tmp_path, monkeypatch):
