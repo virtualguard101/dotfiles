@@ -187,7 +187,7 @@ commit   pre-commit -> guard staged | pre-push -> guard push   （对每个文�
 
 0.4.0 补全了归属模型：`backup` 会登记没有归属的目标，guard 的 `ownership` 检查在提交时拦下它们（issue #8）；
 `[requires]` 配合每台机器的标签，让依赖特定环境的目标（例如 KDE 配置）不会部署到没有该环境的机器上；`/etc`
-从 `system/etc` 移到 `system/<发行版>/etc`，每个发行版只备份和恢复自己的目录；`bootstrap.sh` 在 Debian / Kali
+从 `system/etc` 移到 `system/<发行版>/etc`，每个发行版只备份和恢复自己的目录；`bootstrap.sh` 在 Debian 系
 上用 apt + pipx 安装前置工具，`bootstrap.ps1` 可以安装 scoop。
 
 0.5.0 让 Debian 系机器得到完整支持：`backup` 导出 `packages/aptpkg.txt`，`restore` 用 apt 安装其中缺少的包，`doctor`

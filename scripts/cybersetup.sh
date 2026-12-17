@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Provision the Arch security workstation (see docs/arch-security-setup.md).
+# Provision the Arch security workstation (see docs/cyber.md).
 #
 # Root stages (run on the booted Arch system with sudo, or inside arch-chroot):
 #   base, harden, virt, tools
 # User stages (run on the booted Arch system as the desktop user, no sudo):
-#   aur, kali
+#   aur
 #
 # Always preview first: --dry-run
 
@@ -17,7 +17,7 @@ SKIP=""
 TARGET_USER=""
 
 SYSTEM_STAGES="base harden virt tools"
-USER_STAGES="aur kali"
+USER_STAGES="aur"
 DEFAULT_SYSTEM_STAGES="base harden virt tools"
 DEFAULT_USER_STAGES="aur"
 
@@ -42,7 +42,7 @@ Options:
 
 阶段:
   root  (需要 root/arch-chroot): base harden virt tools
-  user  (Arch 已启动, 普通用户):  aur kali
+  user  (Arch 已启动, 普通用户):  aur
 EOF
 }
 
@@ -114,7 +114,7 @@ done
 # ---------------------------------------------------------------------------
 
 if [[ ! -r /etc/os-release ]] || ! grep -q '^ID=arch$' /etc/os-release; then
-    die "当前不是 Arch 环境。请在已启动的 Arch 上运行，或在 Kali 中挂载 Arch 后用 arch-chroot 进入（见 docs/arch-security-setup.md）"
+    die "当前不是 Arch 环境。请在已启动的 Arch 上运行，或挂载 Arch 后用 arch-chroot 进入（见 docs/cyber.md）"
 fi
 
 if [[ $EUID -eq 0 ]]; then
@@ -524,41 +524,6 @@ stage_aur() {
     ok "AUR 工具安装完成"
 }
 
-stage_kali() {
-    section "kali: 用 distrobox 创建 Kali 容器并安装 headless 工具集"
-
-    if [[ $EUID -eq 0 ]]; then
-        die "kali 阶段必须以普通用户运行（不要加 sudo）"
-    fi
-    if ! has_systemd; then
-        die "kali 阶段需要已启动的 Arch（systemd / docker 运行中），不能在 arch-chroot 内执行"
-    fi
-    if ! command -v distrobox >/dev/null 2>&1; then
-        die "未找到 distrobox；请先用 root 运行 base/tools 阶段"
-    fi
-
-    if [[ $DRY_RUN -eq 0 ]]; then
-        if ! docker info >/dev/null 2>&1; then
-            die "Docker 未运行：请先执行 sudo systemctl start docker（并确认 docker 组已生效）"
-        fi
-    fi
-
-    if [[ $DRY_RUN -eq 1 ]] || ! distrobox list 2>/dev/null | grep -qw kali; then
-        run distrobox create --name kali \
-            --image docker.io/kalilinux/kali-rolling:latest \
-            --yes \
-            --additional-flags "--cap-add=NET_RAW --cap-add=NET_ADMIN"
-    else
-        info "distrobox 容器 kali 已存在"
-    fi
-
-    info "在 kali 容器内安装 kali-linux-headless（首次需要下载较多数据）"
-    run distrobox enter kali -- sudo env DEBIAN_FRONTEND=noninteractive apt-get update
-    run distrobox enter kali -- sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y kali-linux-headless
-
-    info "之后可用 distrobox enter kali 进入；临时运行: docker run --rm -it --network host --cap-add=NET_RAW --cap-add=NET_ADMIN kalilinux/kali-rolling bash"
-}
-
 # ---------------------------------------------------------------------------
 # 执行
 # ---------------------------------------------------------------------------
@@ -571,7 +536,6 @@ for stage in $STAGES; do
     virt) stage_virt || STATUS=1 ;;
     tools) stage_tools || STATUS=1 ;;
     aur) stage_aur || STATUS=1 ;;
-    kali) stage_kali || STATUS=1 ;;
     esac
 done
 

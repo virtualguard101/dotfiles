@@ -1,8 +1,8 @@
 # Arch 安全工作站配置文档
 
-目标：把 Arch 配置成可以独立承担日常安全分析、测试与实验的主力系统；Kali 物理系统保留为后备及无线硬件层实验用途，日常 Kali 工具改为 distrobox 容器按需提供。
+目标：把 Arch 配置成可以独立承担日常安全分析、测试与实验的主力系统，所需工具直接安装在 Arch 上按需使用。
 
-对应脚本：本目录下的 [`arch-security-setup.sh`](./arch-security-setup.sh)（仓库原始位置为 `scripts/arch-security-setup.sh`）。
+对应脚本：本目录下的 [`arch-security-setup.sh`](../scripts/cybersetup.sh)（仓库原始位置为 `scripts/arch-security-setup.sh`）。
 本副本放在 Arch 用户主目录 `~` 下，可直接在 Arch 上运行 `./arch-security-setup.sh`。  
 本文档按 2026-12-17 本机核对结果编写。
 
@@ -25,12 +25,9 @@
 - 加固：`apparmor` 及其 service、`auditd` 未启用、sysctl 加固未配置；ufw 已在用，只需确认默认策略与开机启用。
 - 虚拟化：libvirt / virt-manager / OVMF / swtpm 未装，`kvm`、`libvirt` 组未加入。
 - 工具：Wireshark/tshark、Metasploit、hashcat/john/hydra、Web 扫描、Ghidra/radare2/rizin、取证工具、隧道/匿名工具等未装。
-- 容器：distrobox 里没有 Kali 容器。
 - 引导：共享 swap 上的休眠配置冲突需要人工决定；`/etc/systemd/system` 里有几个异常命名的 `.service` 文件需要人工确认。
 
 ## 1. 执行方式
-
-### 方式 A：在已启动的 Arch 上执行（推荐，能覆盖全部阶段）
 
 先把包含本文档和脚本的提交同步到 Arch 上的仓库副本（`/home/virtualguard/.local/share/chezmoi`），然后：
 
@@ -44,8 +41,7 @@ sudo ./arch-security-setup.sh          # base + harden + virt + tools
 # 2) 重新登录或重启（让用户组、sysctl、AppArmor、服务生效）
 
 # 3) 普通用户阶段（不需要 sudo，paru 会自行提权）
-./arch-security-setup.sh --only aur
-./arch-security-setup.sh --only kali
+./scripts/cybersetup.sh --only aur
 ```
 
 脚本默认阶段：
@@ -53,35 +49,7 @@ sudo ./arch-security-setup.sh          # base + harden + virt + tools
 | 运行身份 | 默认阶段 | 可选阶段 |
 |---|---|---|
 | root（`sudo` / chroot） | `base harden virt tools` | 仅上述四个 |
-| 普通用户 | `aur` | `aur`、`kali` |
-
-### 方式 B：在 Kali 中挂载 Arch 后用 arch-chroot 执行（仅 root 阶段）
-
-适用于不想先重启进 Arch 的情况。Kali 没有安装 `arch-chroot`，直接调用 Arch 分区里自带的脚本（`/mnt/arch/usr/bin/arch-chroot` 是自包含 bash 脚本）。
-
-```bash
-# 挂载 Arch 的 btrfs 子卷（当前已挂载可跳过）
-bash ~/.local/share/chezmoi/scripts/mountarch.sh
-
-# 挂载共享 ESP（grub-mkconfig 需要；确认 /mnt/arch/boot 当前为空时才挂）
-sudo mount /dev/nvme0n1p1 /mnt/arch/boot
-
-# 把脚本复制进 chroot 可见的路径（Kali 的 /home 不在 chroot 内）
-sudo cp ~/.local/share/chezmoi/scripts/arch-security-setup.sh /mnt/arch/tmp/
-
-# 预览并执行 root 阶段
-sudo /mnt/arch/usr/bin/arch-chroot /mnt/arch bash /tmp/arch-security-setup.sh --dry-run
-sudo /mnt/arch/usr/bin/arch-chroot /mnt/arch bash /tmp/arch-security-setup.sh
-
-# 清理
-sudo rm /mnt/arch/tmp/arch-security-setup.sh
-```
-
-chroot 内脚本会自动降级以下动作（并在输出中说明）：
-
-- `sysctl --system` 不执行（避免改到当前 Kali 内核），配置写入文件，下次启动 Arch 生效；
-- `ufw --force enable`、`systemctl start` 等跳过，仅 `systemctl enable` 建立开机符号链接；
-- `aur`、`kali` 阶段必须在已启动的 Arch 上以普通用户运行，chroot 中会报错退出。
+| 普通用户 | `aur` | `aur` |
 
 ### 脚本参数
 
@@ -187,57 +155,17 @@ paru -S --needed ffuf nuclei subfinder feroxbuster whatweb dalfox seclists \
 
 - 包名已于 2026-12-17 在 AUR RPC 核对存在；AUR 随上游更新，个别包构建失败时看输出后单独重试或跳过。
 - `autopsy` 体积较大，不需要可跳过。
-- **`httpx` 不加进 AUR 批量安装**：ProjectDiscovery 的 `httpx-bin` 与已安装的 Python `python-httpx` 都可能提供 `/usr/bin/httpx`，有文件冲突风险。需要时用 `go install github.com/projectdiscovery/httpx/cmd/httpx@latest`（装到 `~/go/bin/httpx`），或直接进 Kali 容器使用。
-- `apktool`、`capa` 这次没有在 AUR 按原名查到可靠包：前者用 Kali 容器，后者用 `uv tool install flare-capa`。`angr` 同理用 `uv tool install angr`。
-- 字典：`seclists` 安装到 `/usr/share/seclists`。`rockyou.txt` 可从 Kali 复制：
-
-  ```bash
-  # 在 Kali 上执行
-  sudo cp /usr/share/wordlists/rockyou.txt.gz /mnt/arch/home/virtualguard/wordlists/ 2>/dev/null || true
-  ```
-
-  或直接在 Kali 容器里用 `/usr/share/wordlists`。
-
-### 2.6 `kali` — Kali 容器（普通用户，需已启动 Arch）
-
-```bash
-./arch-security-setup.sh --only kali
-```
-
-脚本行为：
-
-1. 检查 docker 正在运行（否则提示先 `sudo systemctl start docker`）。
-2. 若不存在名为 `kali` 的 distrobox 则创建：
-
-   ```bash
-   distrobox create --name kali \
-     --image docker.io/kalilinux/kali-rolling:latest \
-     --yes \
-     --additional-flags "--cap-add=NET_RAW --cap-add=NET_ADMIN"
-   ```
-
-3. 在容器内执行 `apt-get update` 并安装 `kali-linux-headless`（首次下载量较大）。
-
-之后进入容器：`distrobox enter kali`；临时一次性运行：
-
-```bash
-docker run --rm -it --network host --cap-add=NET_RAW --cap-add=NET_ADMIN \
-  kalilinux/kali-rolling bash
-```
-
-注意：
-
-- 容器内没有 systemd，但命令行工具、Metasploit、sqlmap、Burp、seclists 等可用；GUI 程序通过 distrobox 集成显示。
-- 无线监听/注入（monitor mode）依赖宿主机驱动，容器不适合：内置 MediaTek MT7922（`0b48:7922`，mt76）支持 monitor mode 但注入支持有限；需要这类测试时用**外置 USB 无线网卡 + KVM 中的 Kali VM（USB 直通）**，或直接在 Arch 宿主机上配合外置网卡使用 `aircrack-ng`/`hcxdumptool`/`kismet`。
-- 需要 PCI/USB 直通时，在 Arch 内核参数加 `amd_iommu=on iommu=pt`（同样先改 chezmoi 管理的 `system/arch/etc/default/grub`，再 `grub-mkconfig`）。
+- **`httpx` 不加进 AUR 批量安装**：ProjectDiscovery 的 `httpx-bin` 与已安装的 Python `python-httpx` 都可能提供 `/usr/bin/httpx`，有文件冲突风险。需要时用 `go install github.com/projectdiscovery/httpx/cmd/httpx@latest`（装到 `~/go/bin/httpx`）。
+- `apktool`、`capa` 这次没有在 AUR 按原名查到可靠包：前者需要另行安装，后者用 `uv tool install flare-capa`。`angr` 同理用 `uv tool install angr`。
+- 字典：`seclists` 安装到 `/usr/share/seclists`。如需 `rockyou.txt`，自行获取后放到 `~/wordlists/rockyou.txt`。
 
 ## 3. 需要人工处理的事项
 
 ### 3.1 共享 swap 与休眠冲突（重要）
 
-Arch 与 Kali 共用 `/dev/nvme0n1p1`（ESP）和同一个 swap 分区（`UUID=4d146932-2693-481f-b6f2-b5b260a2d716`）。Arch 的 GRUB 命令行含 `resume=UUID=...`。
+Arch 与其他系统共用 `/dev/nvme0n1p1`（ESP）和同一个 swap 分区（`UUID=4d146932-2693-481f-b6f2-b5b260a2d716`）。Arch 的 GRUB 命令行含 `resume=UUID=...`。
 
-- 在任一侧休眠后启动另一侧，另一侧会使用/改写该 swap，导致休眠镜像损坏。
+- 在任一侧休眠后启动另一系统，另一系统会使用/改写该 swap，导致休眠镜像损坏。
 - 二选一处理：
   - **推荐**：去掉 Arch 的 `resume=...` 并避免在共享 swap 上休眠——修改 chezmoi 仓库的 `system/arch/etc/default/grub`，移除 `resume=UUID=...`，在 Arch 上 `dotfiles apply`（或直接改 `/etc/default/grub` 后记得 `dotfiles backup`），确认 `/boot` 是 ESP 后运行 `sudo grub-mkconfig -o /boot/grub/grub.cfg`；
   - 或者在两边都关闭休眠，并严格遵守“休眠后不启动另一系统”。
@@ -257,7 +185,9 @@ Arch 的 `/etc/systemd/system` 目录下有：
 - 根分区当前**没有 LUKS 全盘加密**。敏感资料用已安装的 gocryptfs / Plasma Vault 加密，重装时再考虑 LUKS。
 - timeshift 已配置 btrfs 每日/每周快照（`timeshift.json`）；可选安装 `grub-btrfs` 在 GRUB 里直接回滚快照。
 - 需要固件更新时可装 `fwupd`；需要 Secure Boot 自签可考虑 `sbctl`。
-- BlackArch 源不建议全量启用，和官方包/Python 包易冲突；缺的工具优先用官方源 / AUR / `uv tool` / Kali 容器。
+- BlackArch 源不建议全量启用，和官方包/Python 包易冲突；缺的工具优先用官方源 / AUR / `uv tool`。
+- 无线监听/注入（monitor mode）依赖宿主机驱动：内置 MediaTek MT7922（`0b48:7922`，mt76）支持 monitor mode 但注入支持有限；需要这类测试时用**外置 USB 无线网卡 + KVM 中的隔离 VM（USB 直通）**，或直接在 Arch 宿主机上配合外置网卡使用 `aircrack-ng`/`hcxdumptool`/`kismet`。
+- 需要 PCI/USB 直通时，在 Arch 内核参数加 `amd_iommu=on iommu=pt`（同样先改 chezmoi 管理的 `system/arch/etc/default/grub`，再 `grub-mkconfig`）。
 
 ## 4. 验证清单
 
@@ -288,7 +218,6 @@ sudo aa-status | head
 # 容器
 docker info >/dev/null && echo docker-ok
 distrobox list
-distrobox enter kali -- bash -lc 'command -v msfconsole sqlmap nikto gobuster'
 ```
 
 ## 5. 回滚
@@ -298,12 +227,11 @@ distrobox enter kali -- bash -lc 'command -v msfconsole sqlmap nikto gobuster'
   - `sudo systemctl disable --now apparmor.service auditd.service libvirtd.socket ufw.service`
   - `sudo gpasswd -d virtualguard libvirt`（`kvm`、`docker` 同理）
 - sysctl：删除 `/etc/sysctl.d/99-hardening.conf`（如脚本覆盖过旧文件，同目录有 `.bak.<时间>` 备份），`sudo sysctl --system`。
-- 容器：`distrobox rm -f kali`。
 - 防火墙：`sudo ufw disable`（不会删除既有规则）。
 - AUR：`paru -Rns <pkg...>`。
 
 ## 6. 与仓库/备份流程的关系
 
-- 本次新增的是仓库根目录的脚本与文档，不是 chezmoi 管理的家目录文件；按 `docs/workflows_zh-CN.md` 的分支/提交流程在 Arch 和 Kali 之间同步即可。
+- 本次新增的是仓库根目录的脚本与文档，不是 chezmoi 管理的家目录文件；按 `docs/workflows_zh-CN.md` 的分支/提交流程同步即可。
 - 脚本在 Arch 上产生的 `/etc` 改动（例如 `/etc/sysctl.d/99-hardening.conf`、`ufw.conf` 等）可以在 Arch 上以 sudo 运行 `dotfiles backup` 纳入 `system/arch/etc`；其中 `/etc/sysctl.d` 已在 `etc.extra` 列表里。
 - 需要长期保留的 `/etc/default/grub`、`mkinitcpio.conf`、`pacman.d/mirrorlist` 改动，请按 `docs/arch.md` 的约定在 Arch 上通过 `dotfiles backup` 回写仓库。

@@ -153,11 +153,11 @@ kde = [".config/kwinrc", ".config/kdeglobals"]
 konsole = [".config/konsolerc", ".local/share/konsole"]
 ```
 
-- **机器的标签**由 `home/.chezmoi.toml.tmpl` 在 `chezmoi init` 时检测，写入配置的 `[data] tags`：os-release 的 `ID` 与 `ID_LIKE` 中的各项（例如 `arch`；`kali`、`debian`），`PATH` 中有 `plasmashell` 时加 `kde`，有 `gnome-shell` 时加 `gnome`，有 `xfce4-session` 时加 `xfce`，有 `konsole` 时加 `konsole`；目标所运行的程序存在时，加上对应的**程序标签**（`zeroclaw`：`~/.cargo/bin/zeroclaw`，`taskdog`：`~/.local/bin/taskdog-server`，即这两个用户单元的 `ExecStart`）。自己的标签写在 `~/.config/chezmoi/tags` 中，每行一个（小写字母、数字和连字符；空行和 `#` 注释会被忽略），这个文件只在本机，不进仓库。`dotfiles doctor` 会显示全部标签，并提醒标签文件中因为不是合法标签而被忽略的行。安装或移除桌面环境或者上述程序之后，或者改了标签文件之后，重新运行 `chezmoi init`（或 `dotfiles restore --apply --only config`）。
+- **机器的标签**由 `home/.chezmoi.toml.tmpl` 在 `chezmoi init` 时检测，写入配置的 `[data] tags`：os-release 的 `ID` 与 `ID_LIKE` 中的各项（例如 `arch`；`debian`、`ubuntu`），`PATH` 中有 `plasmashell` 时加 `kde`，有 `gnome-shell` 时加 `gnome`，有 `xfce4-session` 时加 `xfce`，有 `konsole` 时加 `konsole`；目标所运行的程序存在时，加上对应的**程序标签**（`zeroclaw`：`~/.cargo/bin/zeroclaw`，`taskdog`：`~/.local/bin/taskdog-server`，即这两个用户单元的 `ExecStart`）。自己的标签写在 `~/.config/chezmoi/tags` 中，每行一个（小写字母、数字和连字符；空行和 `#` 注释会被忽略），这个文件只在本机，不进仓库。`dotfiles doctor` 会显示全部标签，并提醒标签文件中因为不是合法标签而被忽略的行。安装或移除桌面环境或者上述程序之后，或者改了标签文件之后，重新运行 `chezmoi init`（或 `dotfiles restore --apply --only config`）。
 - 没有列在 `[requires]` 中的目标会部署到同一系统的所有机器上，所以大多数目标不需要标签。本机缺少所需标签的目标，会像另一平台的目标一样被忽略（包括只被这类目标使用的父目录）。
 - 在标签功能出现之前生成的配置不做 `[requires]` 过滤；在重新生成配置之前，`doctor` 会一直提示。
 - `check` 会校验标签名（`[a-z0-9-]`），以及每个条目都与 `[platforms]` 中的某个条目有重叠。
-- 预览另一台机器的视角：`chezmoi --override-data '{"chezmoi":{"os":"linux"},"tags":["kali","debian","gnome"]}' managed`。
+- 预览另一台机器的视角：`chezmoi --override-data '{"chezmoi":{"os":"linux"},"tags":["debian","gnome"]}' managed`。
 
 两端都需要但内容不同的文件：改为模板（例如 `dot_gitconfig.tmpl` 中用 `{{ if eq .chezmoi.os "windows" }}` 区分），登记到 `shared`。
 
@@ -191,17 +191,17 @@ konsole = [".config/konsolerc", ".local/share/konsole"]
 
 收集的目标（清单在 `dotfiles.toml` 的 `[etc]` 中）：
 
-- 用户改过的软件包配置文件：pacman 标记为 `[modified]` 的；dpkg 系统上，校验和与 `/var/lib/dpkg/status` 中记录不一致的 conffile（即 `debsums -ce` 报告的那些；被其他软件包 divert 的 conffile，例如 Kali 的 `kali-defaults` / `kali-themes` 替换的文件，按 divert 后的路径检查）；
+- 用户改过的软件包配置文件：pacman 标记为 `[modified]` 的；dpkg 系统上，校验和与 `/var/lib/dpkg/status` 中记录不一致的 conffile（即 `debsums -ce` 报告的那些；被其他软件包 divert 的 conffile，按 divert 后的路径检查）；
 
 - `extra` 中的路径（目录中只取不属于任何软件包的文件，例如自建的 systemd 单元、pacman hook，以及 `/etc/profile.d`、`/etc/ssh/sshd_config.d` 这类 drop-in 目录中你自己的文件）。本地设置尽量写成 drop-in 文件，而不是直接改软件包的配置文件：软件包文件保持原样，升级时就不会产生需要合并的 `.pacnew`；
 
 - `secret` 中的路径，一律加密；非所有人可读的文件以及匹配密钥特征的文件同样加密。与备份一致的文件（解密后的内容相同，`chezmoi add` 会记录的属性也相同：是否加密、`private_`、`readonly_`、`executable_`）保持不动。不比较精确的权限：属性表示不了 0440、0640，其余的权限 chezmoi 按 umask 推算（umask 002 下是 0664）。否则age 每次加密的输出都不同，重新加入会让每个加密文件在每次备份后都显示为已修改；
 
-- 列在 `extra` 或 `secret` 中的文件，如果**和软件包安装的完全一致**，就不收集：软件包自己会恢复它。只有验证过才算。pacman：备份文件的 md5 与 `/var/lib/pacman/local/*/files` 中记录的相同。dpkg：conffile（`/var/lib/dpkg/status`）或 `info/*.md5sums` 中的文件，md5 相同。没有这种记录的文件、不存在的文件，以及没有 `sudo` 就算不出校验和的 root 专属文件，都继续留在备份里。`backup` 会删除 `system/<发行版>/` 中已经属于这一类的条目；其他不再被收集的条目（被排除、被删除、没有 sudo 读不了），只会提示，从不删除。一个例外是 Kali 的 `kali-themes`：它把 `/etc` 文件放在 `/usr/share/kali-themes/etc/` 下再复制过去，dpkg 里没有 `/etc` 路径对应的 md5，所以 `sddm.conf.d/kde_settings.conf` 仍会被备份；
+- 列在 `extra` 或 `secret` 中的文件，如果**和软件包安装的完全一致**，就不收集：软件包自己会恢复它。只有验证过才算。pacman：备份文件的 md5 与 `/var/lib/pacman/local/*/files` 中记录的相同。dpkg：conffile（`/var/lib/dpkg/status`）或 `info/*.md5sums` 中的文件，md5 相同。没有这种记录的文件、不存在的文件，以及没有 `sudo` 就算不出校验和的 root 专属文件，都继续留在备份里。`backup` 会删除 `system/<发行版>/` 中已经属于这一类的条目；其他不再被收集的条目（被排除、被删除、没有 sudo 读不了），只会提示，从不删除。一个例外是某个软件包把 `/etc` 文件放在其他位置（列在 md5sums 中）再复制过去：dpkg 里没有 `/etc` 路径对应的 md5，所以该文件仍会被备份；
 
-- 排除 `exclude` 中的路径：账户数据库、`machine-id`、SSH 主机密钥、`*.pacnew`、`*.dpkg-dist` 等 dpkg / ucf 遗留文件、`*.bak` 等。某个发行版上不存在的条目（Kali 上的 sddm、mkinitcpio、pacman hook；Arch 上的 `/etc/apt`）不贡献任何文件，所以一份清单可以给所有发行版共用。
+- 排除 `exclude` 中的路径：账户数据库、`machine-id`、SSH 主机密钥、`*.pacnew`、`*.dpkg-dist` 等 dpkg / ucf 遗留文件、`*.bak` 等。某个发行版上不存在的条目（例如 Arch 上的 `/etc/apt`）不贡献任何文件，所以一份清单可以给所有发行版共用。
 
-`dotfiles status` 最后列出待处理的项：`.pacnew` / `.pacsave` 文件，dpkg 系统上则是 `.dpkg-*` / `.ucf-*` 遗留文件。其他软件包 divert 掉的原版文件（Kali 的 `kali-themes` / `kali-menu`），以及 `update-ca-certificates` 每次重写的 `ca-certificates.conf` 留下的副本，都不是你要合并的修改，所以不列出，只统计数量。
+`dotfiles status` 最后列出待处理的项：`.pacnew` / `.pacsave` 文件，dpkg 系统上则是 `.dpkg-*` / `.ucf-*` 遗留文件。其他软件包 divert 掉的原版文件，以及 `update-ca-certificates` 每次重写的 `ca-certificates.conf` 留下的副本，都不是你要合并的修改，所以不列出，只统计数量。
 
 恢复（`system-restore` 与 restore 的 `system` 步骤）：
 
@@ -578,10 +578,10 @@ dotfiles apply --apply [目标...]     部署
 
 ### 6.5 常见陷阱
 
-两台 Linux 同步时遇到的问题；只与某台机器有关的见 [arch.md](arch.md) 和 [kali.md](kali.md)。
+Linux 机器同步时遇到的问题；Arch 相关的见 [arch.md](arch.md)。
 
 - 不要在配置文件中写 `$HOME` 或 `~`，除非确认那个程序会展开它：zellij 的 `layout_dir` 和 aria2 不会，zsh、systemd 的 `%h`、npm 的 `${HOME}` 会。都不行时改用模板 `{{ .chezmoi.homeDir }}`。
-- shell 启动文件中的 `.` / `source` 都要先检查文件是否存在：两台机器装的工具不同，而且失败的 `.` 会中止 POSIX 登录 shell。
+- shell 启动文件中的 `.` / `source` 都要先检查文件是否存在：不同机器装的工具不同，而且失败的 `.` 会中止 POSIX 登录 shell。
 - `chezmoi re-add` 会把本地权限写回源状态：某个程序把文件改写成 644 后直接 re-add，源文件会丢掉 `private_`。用 `dotfiles backup`（它会先收紧权限），或者先 `chmod 600` 再 re-add。
 - `chezmoi diff` 输出很长时，在 pager 中按 q 退出会让 chezmoi 卡住。用 `--no-pager | less -R`，或者用 `dotfiles apply` 预览。
 - `re-add` 不处理模板目标：改动要手动合并进 `.tmpl`（[6.3](#63-需要手动合并的场景)）。

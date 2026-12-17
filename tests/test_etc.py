@@ -1,4 +1,4 @@
-"""/etc backup on dpkg systems (Debian, Kali): which files packages own, and which conffiles the
+"""/etc backup on dpkg systems (Debian-like): which files packages own, and which conffiles the
 user changed. Checked against fake dpkg databases (<admin>/status, info/*.list, diversions)."""
 import hashlib
 import os
@@ -27,7 +27,7 @@ Status: install ok installed
 Conffiles:
  /etc/zsh/zprofile {STOCK}
 
-Package: kali-defaults
+Package: vendor-defaults
 Status: install ok installed
 
 Package: removed-but-not-purged
@@ -36,8 +36,8 @@ Conffiles:
  /etc/leftover.conf {STOCK}
 """
 
-# kali-defaults replaces the stock zprofile; dpkg moves zsh-common's copy to zprofile.original
-DIVERSIONS = "/etc/zsh/zprofile\n/etc/zsh/zprofile.original\nkali-defaults\n"
+# vendor-defaults replaces the stock zprofile; dpkg moves zsh-common's copy to zprofile.original
+DIVERSIONS = "/etc/zsh/zprofile\n/etc/zsh/zprofile.original\nvendor-defaults\n"
 
 
 def fake_system(tmp_path: Path) -> tuple[Path, Path]:
@@ -46,11 +46,11 @@ def fake_system(tmp_path: Path) -> tuple[Path, Path]:
     (admin / "status").write_text(STATUS, encoding="utf-8")
     (admin / "diversions").write_text(DIVERSIONS, encoding="utf-8")
     (admin / "info/openssh-server.list").write_text("/.\n/etc\n/etc/ssh/sshd_config\n/usr/sbin/sshd\n", encoding="utf-8")
-    (admin / "info/kali-defaults.list").write_text("/etc/zsh/zprofile\n", encoding="utf-8")
+    (admin / "info/vendor-defaults.list").write_text("/etc/zsh/zprofile\n", encoding="utf-8")
     files = {
         "etc/ssh/sshd_config": b"PermitRootLogin no\n",     # edited by the user
         "etc/ssh/moduli": b"stock\n",                       # untouched
-        "etc/zsh/zprofile": b"kali's own version\n",        # the diverting package's file, not a conffile edit
+        "etc/zsh/zprofile": b"vendor's own version\n",      # the diverting package's file, not a conffile edit
         "etc/zsh/zprofile.original": b"stock\n",            # zsh-common's diverted copy, untouched
         "etc/leftover.conf": b"changed\n",                  # package removed: not live configuration
     }
@@ -68,7 +68,7 @@ def test_conffiles_skip_obsolete_and_removed_packages():
 
 def test_diverted_conffile_lives_at_the_diverted_path():
     div = etc.dpkg_diversions(DIVERSIONS)
-    assert div == {"/etc/zsh/zprofile": ("/etc/zsh/zprofile.original", "kali-defaults")}
+    assert div == {"/etc/zsh/zprofile": ("/etc/zsh/zprofile.original", "vendor-defaults")}
     conf = etc.dpkg_conffiles(STATUS, div)
     assert "/etc/zsh/zprofile.original" in conf and "/etc/zsh/zprofile" not in conf
 

@@ -65,7 +65,7 @@ def _modified_package_files() -> list[str]:
     return []
 
 
-# ---------------------------------------------------------------- dpkg (Debian, Kali, ...)
+# ---------------------------------------------------------------- dpkg (Debian-like, ...)
 
 def dpkg_owned(admin: Path) -> set[str]:
     """/etc paths listed by installed packages (<admin>/info/*.list, what dpkg -L prints), plus
@@ -95,8 +95,8 @@ def dpkg_diversions(text: str) -> dict[str, tuple[str, str]]:
 def dpkg_conffiles(status_text: str, diversions: dict[str, tuple[str, str]] | None = None) -> dict[str, str]:
     """Where each conffile of an installed package lives -> the md5 dpkg recorded for it. Skips
     obsolete and remove-on-upgrade entries, and packages removed but not purged (leftovers, not
-    live configuration). A conffile another package diverted (Kali's kali-defaults and kali-themes
-    replace stock files this way) lives at the diverted-to path; the file at the original path
+    live configuration). A conffile another package diverted (some distributions replace stock
+    files this way) lives at the diverted-to path; the file at the original path
     belongs to the diverting package and is not this conffile."""
     diversions = diversions or {}
     out: dict[str, str] = {}
@@ -276,8 +276,7 @@ TOOL_GENERATED = {"/etc/ca-certificates.conf"}
 def find_leftovers(root: Path, suffixes: tuple[str, ...], skip_bases: set[str]) -> tuple[list[str], int]:
     """Files under root ending in one of the suffixes -> (the ones worth a look, how many were
     left out). Left out: leftovers of a path in skip_bases (stock files another package diverted:
-    Kali's kali-themes / kali-menu keep the original there; files a tool regenerates), which are
-    never your edit to merge."""
+    the original is kept there; files a tool regenerates), which are never your edit to merge."""
     found, hidden = [], 0
     for dirpath, _, files in sorted(os.walk(root, onerror=lambda e: None)):
         for name in sorted(files):
@@ -361,7 +360,7 @@ def unchanged(stage: _Stage, dst: Path, encrypt: bool) -> bool:
     Re-adding it anyway would only churn the repo: age output differs on every encryption.
 
     `chezmoi status` is not used for this: it also compares modes the attributes cannot express
-    (0440, 0640), and modes derived from the umask (0644 is 0664 under Kali's umask 002), so it
+    (0440, 0640), and modes derived from the umask (0644 is 0664 under umask 002), so it
     reported such files as changed on every backup."""
     from dotfiles.cli.backup import source_attrs
 

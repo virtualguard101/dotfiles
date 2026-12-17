@@ -20,7 +20,7 @@ FAKE_GH = "ghp_" + "a1B2" * 9   # built at runtime: the full token never appears
     ("home/literal_dot_npmrc", "dot_npmrc"),
     ("system/etc/sudoers", "/etc/sudoers"),                      # legacy layout without a distro
     ("system/arch/etc/sudoers", "/etc/sudoers"),
-    ("system/kali/etc/grub.d/executable_40_custom", "/etc/grub.d/40_custom"),
+    ("system/debian/etc/grub.d/executable_40_custom", "/etc/grub.d/40_custom"),
     # not deployment targets: repo-root tooling and chezmoi's own config
     ("src/dotfiles/utils/common/guard/checks.py", None),
     ("packages/archpkg.txt", None),

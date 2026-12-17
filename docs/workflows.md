@@ -102,12 +102,11 @@ git remote set-head origin -a      # refresh origin/HEAD if it still points at a
 
 ---
 
-## 6. Two machines on the same OS (Arch + Kali)
+## 6. Arch Linux
 
-Both Linux machines share every `linux` target that no tag separates (reference [3.3](reference.md#33-platform-ownership)), and the lists in `dotfiles.toml`. Each machine's specifics are in [arch.md](arch.md) and [kali.md](kali.md).
+Arch's specifics are in [arch.md](arch.md); the `linux` targets and the lists in `dotfiles.toml` deploy here (reference [3.3](reference.md#33-platform-ownership)).
 
 - **Preview before applying**: `git pull`, `uv run dotfiles apply` to preview, then `uv run dotfiles apply --apply`. Overwritten and removed files are backed up to `~/.local/state/dotfiles/pre-apply-*` first.
-- **Preview before backing up**: `uv run dotfiles backup -n`. `backup.linux` is shared, so a candidate that shows up on one machine deploys on the other too. Exclude it with `dotfiles config add backup.linux.ignore <path>`, or give it a tag.
-- **One source file for both**: a change re-added on one machine overwrites the other's copy at its next apply. A file whose content has to differ becomes a template (on `.chezmoi.osRelease.id` or `.tags`), or the two copies are separated by tags.
-- **`/etc`**: backup writes only this distro's `system/<ID>/etc`, but `etc.extra` / `etc.secret` / `etc.exclude` are shared: before excluding a path, check the other machine has no file of that name. Reading `/etc` needs sudo; `--no-system` skips it.
+- **Preview before backing up**: `uv run dotfiles backup -n`. New candidates are registered under `backup.linux`; exclude a candidate you do not want with `dotfiles config add backup.linux.ignore <path>`, or give it a tag.
+- **`/etc`**: backup writes only this distro's `system/<ID>/etc`, while `etc.extra` / `etc.secret` / `etc.exclude` are shared across distros: before excluding a path, check no other distro needs it. Reading `/etc` needs sudo; `--no-system` skips it.
 - **Before committing tool changes**: `uv run pytest`, and check its own exit status: `uv run pytest | tail -1 && git commit` tests `tail`'s status, so a failure slips through.

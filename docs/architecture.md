@@ -203,7 +203,7 @@ New: `dotfiles apply`, `dotfiles config`, `backup.<os>.ignore`, `[clean] disable
 check rejects them at commit time (issue #8); `[requires]` with per-machine tags keeps
 environment-specific targets (e.g. KDE configs) off machines without that environment; `/etc`
 moved from `system/etc` to `system/<distro>/etc`, so each distro only backs up and restores its
-own; `bootstrap.sh` installs prerequisites with apt + pipx on Debian / Kali, and `bootstrap.ps1`
+own; `bootstrap.sh` installs prerequisites with apt + pipx on Debian-like Linux, and `bootstrap.ps1`
 can install scoop.
 
 0.5.0 makes Debian-like machines first-class: `backup` exports `packages/aptpkg.txt`, `restore`
