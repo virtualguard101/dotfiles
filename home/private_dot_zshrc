@@ -162,7 +162,7 @@ alias cc='claude'
 alias rdcv='rendercv'
 alias zel='zellij'
 alias idapro='QT_QPA_PLATFORM=xcb \
-QT_PLUGIN_PATH="$HOME/.local/share/ida-pro-9.5/plugins" \
+QT_PLUGIN_PATH="/opt/ida-pro-9.5/plugins" \
 idapro'
 #alias code="code --ozone-platform-hint=wayland --enable-features=WaylandWindowDecorations --disable-features=UseOzonePlatform"
 export PATH="$HOME/.npm-global/bin:$PATH"
