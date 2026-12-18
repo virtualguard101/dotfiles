@@ -145,15 +145,16 @@ sudo reflector --country China --protocol https --latest 20 --sort rate \
 通过 `paru`（找不到时用 `yay`）逐包安装，失败项会汇总并在最后报告，可单独重试：
 
 ```bash
-paru -S --needed ffuf nuclei subfinder feroxbuster whatweb dalfox seclists \
-  frida chisel ligolo-ng burpsuite netdiscover dc3dd \
-  wfuzz arjun dirsearch waybackurls assetfinder katana gau \
-  naabu dnsx tlsx massdns amass autopsy
+paru -S --needed ffuf-bin nuclei-bin subfinder-bin feroxbuster-bin whatweb dalfox-bin seclists \
+  frida chisel-bin ligolo-ng burpsuite netdiscover dc3dd \
+  wfuzz arjun dirsearch waybackurls-bin assetfinder katana-bin gau \
+  naabu-bin dnsx-bin tlsx-bin massdns amass-bin autopsy
 ```
 
 说明：
 
-- 包名已于 2026-12-17 在 AUR RPC 核对存在；AUR 随上游更新，个别包构建失败时看输出后单独重试或跳过。
+- 优先使用 AUR 的 `-bin` 预编译包（`ffuf-bin`、`nuclei-bin`、`subfinder-bin`、`feroxbuster-bin`、`dalfox-bin`、`chisel-bin`、`waybackurls-bin`、`katana-bin`、`naabu-bin`、`dnsx-bin`、`tlsx-bin`、`amass-bin`），避免本地编译 Go/Rust 工具拖慢安装和后续更新。其中 AUR 的无后缀 `chisel`（硬件描述语言）和 `katana`（VFX 工具）不是这里需要的隧道工具和 ProjectDiscovery 爬虫，所以必须用 `chisel-bin` / `katana-bin`。
+- 包名已于 2026-12-19 在 AUR RPC 核对存在；个别 `-bin` 包版本可能落后于源码包（例如 `naabu-bin` 2.6.1 vs `naabu` 2.8.0），需要最新功能时可再手动切换。AUR 随上游更新，个别包构建失败时看输出后单独重试或跳过。
 - `autopsy` 体积较大，不需要可跳过。
 - **`httpx` 不加进 AUR 批量安装**：ProjectDiscovery 的 `httpx-bin` 与已安装的 Python `python-httpx` 都可能提供 `/usr/bin/httpx`，有文件冲突风险。需要时用 `go install github.com/projectdiscovery/httpx/cmd/httpx@latest`（装到 `~/go/bin/httpx`）。
 - `apktool`、`capa` 这次没有在 AUR 按原名查到可靠包：前者需要另行安装，后者用 `uv tool install flare-capa`。`angr` 同理用 `uv tool install angr`。

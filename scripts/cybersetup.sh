@@ -484,10 +484,10 @@ stage_aur() {
     info "使用 AUR helper: $helper"
 
     local aur_pkgs=(
-        ffuf nuclei subfinder feroxbuster whatweb dalfox seclists
-        frida chisel ligolo-ng burpsuite netdiscover dc3dd
-        wfuzz arjun dirsearch waybackurls assetfinder katana gau
-        naabu dnsx tlsx massdns amass autopsy
+        ffuf-bin nuclei-bin subfinder-bin feroxbuster-bin whatweb dalfox-bin seclists
+        frida chisel-bin ligolo-ng burpsuite netdiscover dc3dd
+        wfuzz arjun dirsearch waybackurls-bin assetfinder katana-bin gau
+        naabu-bin dnsx-bin tlsx-bin massdns amass-bin autopsy
     )
 
     local failed=()
