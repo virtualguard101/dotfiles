@@ -115,6 +115,7 @@ konsole
 kstars
 kubectl
 lark-cli-bin
+lazydocker
 less
 lib32-libcap
 lib32-vulkan-radeon
@@ -224,7 +225,6 @@ steam
 strace
 swtpm
 syncthing
-tailscale
 tcpdump
 tcpreplay
 tela-icon-theme-git
