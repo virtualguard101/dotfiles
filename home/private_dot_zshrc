@@ -131,6 +131,7 @@ esac
 export JUPYTERLAB_DIR=$HOME/.local/share/jupyter/lab
 
 export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.npm-global/bin:$PATH"
 
 ## set proxy env
 export http_proxy=http://127.0.0.1:7897
@@ -153,16 +154,13 @@ alias wiki='~/vg101/vglab/docs/wiki'
 alias vglab="~/vg101/vglab"
 alias lc='~/.leetcode'
 alias lcpr='~/.lcpr'
-alias vg101='~/vg101'
 ## set command alias
 alias live2d='cd ~/vg101/amazing/live2d-kanban-desktop && electron . &'
 alias tmux='~/tmux/tmux-startup.sh'
 alias dfs='chezmoi'
 alias cc='claude'
-alias rdcv='rendercv'
 alias zel='zellij'
 alias idapro='QT_QPA_PLATFORM=xcb \
 QT_PLUGIN_PATH="/opt/ida-pro-9.5/plugins" \
 idapro'
 #alias code="code --ozone-platform-hint=wayland --enable-features=WaylandWindowDecorations --disable-features=UseOzonePlatform"
-export PATH="$HOME/.npm-global/bin:$PATH"
