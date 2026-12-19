@@ -3,6 +3,7 @@ adobe-source-han-serif-cn-fonts
 adobe-source-han-serif-otc-fonts
 age
 alsa-firmware
+amass-bin
 amd-ucode
 apparmor
 appmenu-gtk-module
@@ -10,10 +11,12 @@ arch-install-scripts
 arch-wiki-docs-zh-cn
 archlinuxcn-keyring
 aria2
+arjun
 ark
 arm-linux-gnueabihf-gcc
 arp-scan
 asciiquarium
+assetfinder
 audacity
 autojump
 bandwhich
@@ -26,6 +29,7 @@ bind
 binwalk
 bottom
 btrfs-progs
+burpsuite
 cc-switch
 chafa
 checksec
@@ -42,12 +46,16 @@ cpu-x
 ctags
 cua-driver-bin
 cuda
+dalfox-bin
 dbeaver
+dcfldd
 deepseek-harness-bin
 digital
+dirsearch
 discord
 distrobox
 dnsmasq
+dnsx-bin
 docker
 docker-buildx
 docker-compose
@@ -71,10 +79,13 @@ fcitx5-material-color
 fcitx5-pinyin-moegirl
 fcitx5-qt
 feishu-bin
+feroxbuster-bin
+ffuf-bin
 filelight
 firefox
 foremost
 foundryup-git
+gau
 ghidra
 git-lfs
 github-cli
@@ -109,6 +120,7 @@ jq
 jupyter-notebook
 just
 k9s
+katana-bin
 keepassxc
 keystone
 konsole
@@ -124,6 +136,7 @@ libewf
 libfprint
 libvirt
 libvirt-dbus
+ligolo-ng
 lilypond
 linux-firmware
 linux-headers
@@ -139,6 +152,7 @@ man-pages
 mandoc
 mariadb-libs
 masscan
+massdns
 medusa
 metasploit
 mingw-w64-crt
@@ -148,10 +162,12 @@ mingw-w64-winpthreads
 mitmproxy
 mtools
 mtr
+naabu-bin
 ncmdump
 ncrack
 neovim
 net-tools
+netdiscover
 nethogs
 networkmanager
 nginx
@@ -164,6 +180,7 @@ noto-fonts-cjk
 noto-fonts-extra
 npm
 ntfs-3g
+nuclei-bin
 nushell
 obsidian
 one_gadget
@@ -212,6 +229,7 @@ rustscan
 scapy
 scons
 scrcpy-bin
+seclists
 sl
 sleuthkit
 sof-firmware
@@ -223,12 +241,14 @@ sshuttle
 sslscan
 steam
 strace
+subfinder-bin
 swtpm
 syncthing
 tcpdump
 tcpreplay
 tela-icon-theme-git
 telegram-desktop
+tencent-qq
 termshark
 testdisk
 testssl.sh
@@ -237,6 +257,7 @@ tldr
 tlp
 tlp-rdw
 tlpui
+tlsx-bin
 tmux
 tokei
 tor
@@ -266,7 +287,10 @@ vulkan-profiles
 vulkan-radeon
 vulkan-utility-libraries
 vulkan-validation-layers
+waybackurls-bin
+wfuzz
 wget
+whatweb
 whois
 wine
 winetricks

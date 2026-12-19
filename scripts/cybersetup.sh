@@ -483,11 +483,19 @@ stage_aur() {
     fi
     info "使用 AUR helper: $helper"
 
+    # 让本地 make/cmake/ninja 构建并行使用全部核心（不少 PKGBUILD 默认 -j1）。
+    export MAKEFLAGS="${MAKEFLAGS:--j$(nproc)}"
+
+    # 注：
+    # - autopsy 依赖 java-openjfx=17（当前 AUR 只有 28.x/27.x）且体积很大，未列入默认安装；
+    # - chisel-bin 声明 conflicts/provides=chisel，与已安装的 foundryup-git（提供虚拟包 chisel）
+    #   冲突，改用手动下载 GitHub 预编译二进制（见 docs/cyber.md）；
+    # - dc3dd 7.3.1 的旧源码在 GCC 16（C23）下编译失败，改用功能相近且可编译的 dcfldd。
     local aur_pkgs=(
         ffuf-bin nuclei-bin subfinder-bin feroxbuster-bin whatweb dalfox-bin seclists
-        frida chisel-bin ligolo-ng burpsuite netdiscover dc3dd
+        ligolo-ng burpsuite netdiscover dcfldd
         wfuzz arjun dirsearch waybackurls-bin assetfinder katana-bin gau
-        naabu-bin dnsx-bin tlsx-bin massdns amass-bin autopsy
+        naabu-bin dnsx-bin tlsx-bin massdns amass-bin
     )
 
     local failed=()
@@ -517,8 +525,32 @@ stage_aur() {
         fi
     done
 
+    # AUR 的 frida 包会从源码编译 frida-v8（整个 V8 引擎），耗时很长；改用 PyPI 预编译 wheel。
+    info "安装 frida-tools（PyPI 预编译 wheel，避免 AUR frida 本地编译 V8）"
+    if command -v uv >/dev/null 2>&1; then
+        if [[ $DRY_RUN -eq 1 ]]; then
+            echo "  [dry-run] uv tool install --upgrade frida-tools"
+        elif uv tool install --upgrade frida-tools; then
+            ok "frida-tools 安装完成"
+        else
+            warn "frida-tools 安装失败（可稍后重试: uv tool install --upgrade frida-tools）"
+            failed+=("frida-tools")
+        fi
+    elif command -v pipx >/dev/null 2>&1; then
+        if [[ $DRY_RUN -eq 1 ]]; then
+            echo "  [dry-run] pipx install frida-tools"
+        elif pipx install frida-tools 2>/dev/null || pipx upgrade frida-tools; then
+            ok "frida-tools 安装完成"
+        else
+            warn "frida-tools 安装失败（可稍后重试: pipx install frida-tools）"
+            failed+=("frida-tools")
+        fi
+    else
+        warn "未找到 uv 或 pipx，跳过 frida-tools；可手动安装（见 docs/cyber.md）"
+    fi
+
     if ((${#failed[@]})); then
-        warn "以下 AUR 包未安装成功: ${failed[*]}"
+        warn "以下软件包未安装成功: ${failed[*]}"
         return 1
     fi
     ok "AUR 工具安装完成"
